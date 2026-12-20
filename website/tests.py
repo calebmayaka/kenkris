@@ -27,7 +27,7 @@ class QuoteFormTests(TestCase):
         quote = QuoteRequest.objects.get()
         self.assertEqual(quote.email, "jane@example.com")
         self.assertTrue(quote.email_sent)
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)  # office notification + customer confirmation
         self.assertEqual(mail.outbox[0].to, ["office@example.com"])
         self.assertEqual(mail.outbox[0].reply_to, ["jane@example.com"])
 
@@ -46,6 +46,30 @@ class QuoteFormTests(TestCase):
         self.assertIn("https://wa.me/254712345678", html)
         self.assertIn(f"/admin/inquiries/{quote.pk}/", html)
 
+    def test_customer_gets_branded_confirmation(self):
+        data = {**VALID, "name": "Jane <b>Doe</b>", "message": "Visit http://spam.example now"}
+        self.client.post(reverse("website:submit_quote"), data)
+        quote = QuoteRequest.objects.get()
+        msg = mail.outbox[1]
+        self.assertEqual(msg.to, ["jane@example.com"])
+        self.assertEqual(msg.reply_to, [SiteSettings.load().contact_email])
+        self.assertIn("KenKris Logistics", msg.from_email)
+        self.assertIn(f"KK-Q{quote.pk:04d}", msg.body)
+        html, mimetype = msg.alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn("Thank you, Jane", html)
+        self.assertIn("Commercial Invoice", html)
+        # The visitor's own text is never echoed back (stops the form being used to relay spam).
+        self.assertNotIn("spam.example", html)
+        self.assertNotIn("spam.example", msg.body)
+
+    def test_confirmations_are_limited_per_address(self):
+        with self.settings(QUOTE_RATE_LIMIT_PER_HOUR=100):
+            for _ in range(5):
+                self.client.post(reverse("website:submit_quote"), VALID)
+        confirmations = [m for m in mail.outbox if m.to == ["jane@example.com"]]
+        self.assertEqual(len(confirmations), 3)
+        self.assertEqual(QuoteRequest.objects.count(), 5)  # every request is still saved
 
     def test_success_message_shown_after_redirect(self):
         resp = self.client.post(reverse("website:submit_quote"), VALID, follow=True)

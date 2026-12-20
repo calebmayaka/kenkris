@@ -14,5 +14,5 @@ Open in the admin panel: {{ panel_url }}
 
 —
 KenKris Logistics Limited · Your global cargo partner
-Reference #{{ quote.pk }}
+Reference KK-Q{{ quote.pk|stringformat:"04d" }}
 {% endautoescape %}

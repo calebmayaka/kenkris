@@ -3,7 +3,9 @@ import logging
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
+import hashlib
 import re
+from email.utils import formataddr, parseaddr
 
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
@@ -85,12 +87,66 @@ def quote_email_context(quote, site):
     return {
         "quote": quote,
         "site": site,
-        "first_name": (quote.name.split() or ["them"])[0],
+        "first_name": first_name_of(quote.name),
         "reply_subject": "Re: Your quote request – KenKris Logistics",
         "panel_url": settings.SITE_URL + reverse("panel:inquiry_detail", args=[quote.pk]),
         "phone_href": re.sub(r"[^\d+]", "", quote.phone or ""),
         "whatsapp_url": f"https://wa.me/{wa}" if wa else "",
     }
+
+
+CONFIRMATIONS_PER_ADDRESS_PER_DAY = 3
+
+
+def first_name_of(name):
+    return ((name or "").split() or ["there"])[0][:40]
+
+
+def send_customer_confirmation(quote):
+    """Acknowledge the request to the customer. Returns True if sent.
+
+    The form lets anyone type any address, so this email never repeats the
+    visitor's message, and each address gets a few confirmations per day at most.
+    """
+    if not settings.EMAIL_HOST and "locmem" not in settings.EMAIL_BACKEND:
+        return False
+    key = "quote-confirm:" + hashlib.sha256(quote.email.strip().lower().encode()).hexdigest()
+    cache.add(key, 0, timeout=86400)
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, timeout=86400)
+        count = 1
+    if count > CONFIRMATIONS_PER_ADDRESS_PER_DAY:
+        logger.warning("Confirmation limit reached for quote %s; not emailing customer", quote.pk)
+        return False
+
+    site = SiteSettings.load()
+    call_number = (site.header_phone or site.contact_phone or "").split(",")[0].strip()
+    context = {
+        "quote": quote,
+        "site": site,
+        "site_url": settings.SITE_URL,
+        "first_name": first_name_of(quote.name),
+        "documents": [(item["title"], item["desc"]) for item in content.REQUIREMENTS],
+        "call_number": call_number,
+        "call_href": "tel:" + re.sub(r"[^\d+]", "", call_number) if call_number else "",
+    }
+    sender = parseaddr(settings.DEFAULT_FROM_EMAIL)[1] or settings.DEFAULT_FROM_EMAIL
+    email = EmailMultiAlternatives(
+        subject="We've received your quote request – KenKris Logistics",
+        body=render_to_string("website/email/quote_confirmation.txt", context),
+        from_email=formataddr(("KenKris Logistics", sender)),
+        to=[quote.email],
+        reply_to=[site.contact_email] if site.contact_email else None,
+    )
+    email.attach_alternative(render_to_string("website/email/quote_confirmation.html", context), "text/html")
+    try:
+        email.send(fail_silently=False)
+        return True
+    except Exception:
+        logger.exception("Failed to send customer confirmation for QuoteRequest %s", quote.pk)
+        return False
 
 
 def notify_office(quote):
@@ -144,6 +200,7 @@ def submit_quote(request):
     quote.save()
     quote.email_sent = notify_office(quote)
     quote.save(update_fields=["email_sent"])
+    send_customer_confirmation(quote)
 
     messages.success(request, "Thanks — we’ve received your request and will be in touch within one business day.")
     return redirect(success_url)

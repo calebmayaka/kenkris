@@ -1,0 +1,23 @@
+{% autoescape off %}Thank you, {{ first_name }}
+
+We've received your quote request and our clearance team is on it. We'll get back to you within one business day with a quote and the documents your shipment needs.
+
+Your reference: KK-Q{{ quote.pk|stringformat:"04d" }}
+
+To speed things up, have these ready:
+{% for doc, note in documents %}  - {{ doc }}: {{ note }}
+{% endfor %}
+Not sure what applies to you? Just reply to this email with your invoice and packing list.
+
+Need us sooner?
+{% if site.whatsapp_url %}  WhatsApp: {{ site.whatsapp_url }}
+{% endif %}{% if call_number %}  Call: {{ call_number }}
+{% endif %}  Email: {{ site.contact_email }}
+
+—
+KenKris Logistics Limited · Your global cargo partner
+{{ site.contact_address }} · {{ site.contact_hours }}
+{{ site_url }}
+
+You're receiving this because a quote was requested with this email address on our website. If that wasn't you, you can ignore this email.
+{% endautoescape %}
