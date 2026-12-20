@@ -19,7 +19,7 @@ class SiteSettings(models.Model):
         help_text="Number for the WhatsApp button in the header, with country code. Leave blank to hide the button.",
     )
     contact_phone = models.CharField(max_length=150, default="+254 797 721 062, +254 735 163 720")
-    contact_email = models.EmailField(default="info@kenkrislogistics.co.ke")
+    contact_email = models.EmailField(default="sales@kenkrislogistics.co.ke")
     contact_address = models.CharField(max_length=200, default="Mombasa Road, Nairobi, Kenya")
     contact_hours = models.CharField(max_length=100, default="Mon – Sat, 8am – 6pm EAT")
     quote_notify_email = models.EmailField(

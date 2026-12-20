@@ -80,7 +80,7 @@ class PageTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Cargo from anywhere")
         self.assertContains(resp, "9,999+", count=2)  # hero + stats grid
-        self.assertContains(resp, "info@kenkrislogistics.co.ke")
+        self.assertContains(resp, "sales@kenkrislogistics.co.ke")
         self.assertNotContains(resp, "Claude Design")
 
     def test_only_upcoming_published_courses_shown(self):
