@@ -3,6 +3,12 @@
 from django.db import migrations, models
 
 
+def use_sales_email(apps, schema_editor):
+    SiteSettings = apps.get_model("website", "SiteSettings")
+    SiteSettings.objects.filter(contact_email="info@kenkrislogistics.co.ke").update(
+        contact_email="sales@kenkrislogistics.co.ke")
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -15,4 +21,5 @@ class Migration(migrations.Migration):
             name='contact_email',
             field=models.EmailField(default='sales@kenkrislogistics.co.ke', max_length=254),
         ),
+        migrations.RunPython(use_sales_email, migrations.RunPython.noop),
     ]
