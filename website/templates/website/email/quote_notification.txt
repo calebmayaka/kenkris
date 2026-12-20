@@ -1,0 +1,18 @@
+{% load tz %}{% autoescape off %}NEW QUOTE REQUEST — KenKris Logistics
+
+{{ quote.name }}
+Received {% timezone "Africa/Nairobi" %}{{ quote.created_at|date:"l j F Y, H:i" }} EAT{% endtimezone %}
+
+Email: {{ quote.email }}
+Phone: {{ quote.phone|default:"Not given" }}
+
+What are they shipping?
+{{ quote.message }}
+
+Reply to this email to answer {{ first_name }} directly.
+Open in the admin panel: {{ panel_url }}
+
+—
+KenKris Logistics Limited · Your global cargo partner
+Reference #{{ quote.pk }}
+{% endautoescape %}

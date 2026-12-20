@@ -31,6 +31,22 @@ class QuoteFormTests(TestCase):
         self.assertEqual(mail.outbox[0].to, ["office@example.com"])
         self.assertEqual(mail.outbox[0].reply_to, ["jane@example.com"])
 
+    def test_notification_is_branded_html_with_plain_text_fallback(self):
+        data = {**VALID, "name": "Jane <b>Doe</b>", "phone": "0712 345 678"}
+        self.client.post(reverse("website:submit_quote"), data)
+        msg = mail.outbox[0]
+        quote = QuoteRequest.objects.get()
+        self.assertIn("NEW QUOTE REQUEST", msg.body)
+        self.assertNotIn("<table", msg.body)
+        html, mimetype = msg.alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn("KenKris", html)
+        self.assertIn("Jane &lt;b&gt;Doe&lt;/b&gt;", html)  # customer input is escaped
+        self.assertNotIn("<b>Doe</b>", html)
+        self.assertIn("https://wa.me/254712345678", html)
+        self.assertIn(f"/admin/inquiries/{quote.pk}/", html)
+
+
     def test_success_message_shown_after_redirect(self):
         resp = self.client.post(reverse("website:submit_quote"), VALID, follow=True)
         self.assertContains(resp, "we’ve received your request")
@@ -172,3 +188,15 @@ class SeoTests(TestCase):
         self.assertEqual(resp.status_code, 404)
         self.assertContains(resp, "gone off-route", status_code=404)
         self.assertContains(resp, '<meta name="robots" content="noindex">', status_code=404)
+
+
+class WhatsAppNumberTests(TestCase):
+    def test_normalises_kenyan_numbers(self):
+        from .views import whatsapp_number
+        self.assertEqual(whatsapp_number("0712 345 678"), "254712345678")
+        self.assertEqual(whatsapp_number("+254 797 721 062"), "254797721062")
+        self.assertEqual(whatsapp_number("712345678"), "254712345678")
+        self.assertEqual(whatsapp_number("+44 20 7946 0958"), "442079460958")
+        self.assertEqual(whatsapp_number(""), "")
+        self.assertEqual(whatsapp_number("12345"), "")
+

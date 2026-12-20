@@ -3,7 +3,10 @@ import logging
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
-from django.core.mail import EmailMessage
+import re
+
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
@@ -67,6 +70,29 @@ def index(request):
     return render(request, "website/index.html", page_context())
 
 
+def whatsapp_number(phone):
+    """Best-effort international number for wa.me links (Kenyan numbers assumed)."""
+    digits = re.sub(r"\D", "", phone or "")
+    if len(digits) == 10 and digits.startswith("0"):
+        digits = "254" + digits[1:]
+    elif len(digits) == 9 and digits[0] in "17":
+        digits = "254" + digits
+    return digits if 10 <= len(digits) <= 15 else ""
+
+
+def quote_email_context(quote, site):
+    wa = whatsapp_number(quote.phone)
+    return {
+        "quote": quote,
+        "site": site,
+        "first_name": (quote.name.split() or ["them"])[0],
+        "reply_subject": "Re: Your quote request – KenKris Logistics",
+        "panel_url": settings.SITE_URL + reverse("panel:inquiry_detail", args=[quote.pk]),
+        "phone_href": re.sub(r"[^\d+]", "", quote.phone or ""),
+        "whatsapp_url": f"https://wa.me/{wa}" if wa else "",
+    }
+
+
 def notify_office(quote):
     site = SiteSettings.load()
     recipient = site.notify_email or settings.QUOTE_NOTIFY_EMAIL
@@ -77,19 +103,14 @@ def notify_office(quote):
         # mark it as sent. Staff will see it unflagged in the admin.
         logger.warning("SMTP not configured; quote %s saved but not emailed", quote.pk)
         return False
-    body = (
-        f"New quote request from the website\n\n"
-        f"Name:  {quote.name}\n"
-        f"Email: {quote.email}\n"
-        f"Phone: {quote.phone or '-'}\n\n"
-        f"What are they shipping?\n{quote.message}\n"
-    )
-    email = EmailMessage(
+    context = quote_email_context(quote, site)
+    email = EmailMultiAlternatives(
         subject=f"Quote request: {quote.name}",
-        body=body,
+        body=render_to_string("website/email/quote_notification.txt", context),
         to=[recipient],
         reply_to=[quote.email],
     )
+    email.attach_alternative(render_to_string("website/email/quote_notification.html", context), "text/html")
     try:
         email.send(fail_silently=False)
         return True
