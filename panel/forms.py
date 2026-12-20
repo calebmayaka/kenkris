@@ -146,8 +146,9 @@ class StatForm(forms.ModelForm):
     class Meta:
         model = Stat
         fields = ["value", "label", "show_in_hero", "order"]
-        labels = {"value": "Figure", "show_in_hero": "Also show in the top banner",
+        labels = {"value": "Figure", "show_in_hero": "Show on the website",
                   "order": "Position (lower numbers first)"}
+        help_texts = {"show_in_hero": "Shown in the top banner under the headline."}
 
 
 class CourseForm(forms.ModelForm):

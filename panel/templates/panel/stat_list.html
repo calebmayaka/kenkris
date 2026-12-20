@@ -5,7 +5,7 @@
 {% block heading %}Stats{% endblock %}
 {% block actions %}<a class="btn btn-primary btn-sm" href="{% url 'panel:stat_create' %}"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>New stat</a>{% endblock %}
 {% block content %}
-<p class="muted intro">These figures appear in the <b>Why KenKris</b> section. Ones marked “Banner” also show in the top banner under the headline.</p>
+<p class="muted intro">Figures marked “On website” show in the top banner under the headline, in position order. Four fit best. Untick “Show on the website” to hide one without deleting it.</p>
 {% if stats %}
 <div class="stat-cards">
   {% for s in stats %}
@@ -13,7 +13,7 @@
     <span class="stat-pos mono">#{{ s.order }}</span>
     <b>{{ s.value }}</b>
     <span>{{ s.label }}</span>
-    {% if s.show_in_hero %}<span class="badge badge-new">Banner</span>{% endif %}
+    {% if s.show_in_hero %}<span class="badge badge-new">On website</span>{% else %}<span class="badge badge-closed">Hidden</span>{% endif %}
   </a>
   {% endfor %}
 </div>

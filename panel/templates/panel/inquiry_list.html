@@ -31,7 +31,7 @@
         <td class="nowrap mono" data-label="Received">{{ i.created_at|date:"d M Y, H:i" }}</td>
         <td data-label="Name"><a class="row-anchor" href="{% url 'panel:inquiry_detail' i.pk %}">{{ i.name }}</a></td>
         <td data-label="Contact"><div>{{ i.email }}</div>{% if i.phone %}<div class="muted">{{ i.phone }}</div>{% endif %}</td>
-        <td class="clip" data-label="Shipping">{{ i.message|truncatechars:90 }}</td>
+        <td class="clip" data-label="Shipping">{% if i.service %}<b>{{ i.get_service_display }}:</b> {% endif %}{{ i.message|truncatechars:90 }}</td>
         <td data-label="Status"><span class="badge badge-{{ i.status }}">{{ i.get_status_display }}</span></td>
       </tr>
       {% endfor %}

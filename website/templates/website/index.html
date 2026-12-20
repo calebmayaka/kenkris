@@ -1,5 +1,6 @@
 {% extends "website/base.html" %}
 {% block body %}
+{% include "website/_icons.html" %}
 
 <header class="site-header">
   <div class="container header-inner">
@@ -15,17 +16,17 @@
     </button>
     <nav id="site-nav" class="site-nav" aria-label="Main">
       <a href="#services">Services</a>
-      <a href="#journey">How It Works</a>
-      <a href="#advisory">Training</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#training">Training</a>
       <a href="#coverage">Coverage</a>
       <a href="#contact">Contact</a>
     </nav>
     <div class="header-actions">
       <a class="header-phone" href="{{ site.header_phone_href }}">{{ site.header_phone }}</a>
-      <a class="btn btn-primary btn-sm" href="#contact">Get a Quote</a>
+      <a class="btn btn-primary btn-sm" href="#quote">Get a Quote</a>
       {% if site.whatsapp_url %}
       <a class="btn-whatsapp btn-whatsapp-header" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+        <svg class="ico" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-whatsapp"/></svg>
       </a>
       {% endif %}
     </div>
@@ -42,7 +43,7 @@
       <h1>Cargo from anywhere, <span class="accent-light">cleared, moved, delivered</span></h1>
       <p class="hero-lead">Licensed customs clearing agents in Nairobi and Mombasa — customs brokerage, freight forwarding and cargo handling for importers and exporters across East and Central Africa.</p>
       <div class="btn-row">
-        <a href="#contact" class="btn btn-primary">Request a Quote</a>
+        <a href="#quote" class="btn btn-primary">Request a Quote</a>
         <a href="#services" class="btn btn-ghost">Our Services</a>
       </div>
       {% if hero_stats %}
@@ -54,15 +55,15 @@
       {% endif %}
     </div>
 
-    <div class="tracker" aria-label="Example shipment journey">
+    <div class="tracker" aria-label="Example shipment timeline">
       <div class="tracker-head">
         <div>Example shipment <b>#KK-20481</b></div>
-        <div class="tracker-live"><span class="pulse-dot"></span>Live</div>
+        <div class="tracker-tag">Typical timeline</div>
       </div>
       <ol class="tracker-steps">
         {% for step in tracker_steps %}
         <li class="tracker-step is-{{ step.state }}">
-          <span class="tracker-dot">{% if step.state == "done" %}✓{% endif %}</span>
+          <span class="tracker-dot">{% if step.state == "done" %}<svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>{% endif %}</span>
           <div>
             <div class="tracker-label">{{ step.label }}</div>
             <div class="tracker-sub">{{ step.sub }}</div>
@@ -75,13 +76,6 @@
   </div>
 </section>
 
-<!-- STRIP -->
-<div class="strip">
-  <ul class="container strip-inner">
-    {% for chip in strip_chips %}<li>{{ chip }}</li>{% endfor %}
-  </ul>
-</div>
-
 <!-- SERVICES -->
 <section id="services" class="section">
   <div class="container">
@@ -93,22 +87,23 @@
     <div class="grid grid-3">
       {% for svc in services %}
       <article class="card service-card">
-        <div class="icon-tile" aria-hidden="true">{{ svc.icon }}</div>
+        <div class="icon-tile" aria-hidden="true"><svg class="ico"><use href="#i-{{ svc.icon }}"/></svg></div>
         <h3>{{ svc.title }}</h3>
         <p>{{ svc.desc }}</p>
         <div class="mono-tag">{{ svc.tag }}</div>
+        <a class="card-link" href="#quote" data-service="{{ svc.service }}">Get a quote <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg><span class="visually-hidden"> for {{ svc.title|lower }}</span></a>
       </article>
       {% endfor %}
     </div>
   </div>
 </section>
 
-<!-- JOURNEY -->
-<section id="journey" class="section section-warm bordered">
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="section section-warm bordered">
   <div class="container">
     <header class="section-head centered">
-      <div class="eyebrow">The Process</div>
-      <h2>From booking to delivery</h2>
+      <h2>How it works</h2>
+      <p>From booking to delivery in five steps.</p>
     </header>
     <ol class="grid grid-5 journey">
       {% for step in journey_steps %}
@@ -123,7 +118,7 @@
 </section>
 
 <!-- TRAINING -->
-<section id="advisory" class="section section-navy">
+<section id="training" class="section section-navy">
   <div class="container split split-even">
     <div>
       <div class="eyebrow eyebrow-light">Trade Training</div>
@@ -132,7 +127,7 @@
       <div class="feature-list">
         {% for f in features %}
         <div class="feature">
-          <div class="feature-icon" aria-hidden="true">{{ f.icon }}</div>
+          <div class="feature-icon" aria-hidden="true"><svg class="ico"><use href="#i-{{ f.icon }}"/></svg></div>
           <div>
             <h3>{{ f.title }}</h3>
             <p>{{ f.desc }}</p>
@@ -142,16 +137,26 @@
       </div>
     </div>
     <div class="courses-card">
+      {% if courses %}
       <div class="mono-label">Upcoming Courses</div>
       <h3>Trade &amp; Customs Academy</h3>
-      {% if courses %}
       <ul class="course-list">
         {% for c in courses %}
         <li><b>{{ c.name }}</b><time datetime="{{ c.start_date|date:'Y-m-d' }}">{{ c.start_date|date:"M d" }}</time></li>
         {% endfor %}
       </ul>
+      <p class="muted courses-note">Want a session just for your team? We also run in-house training.</p>
+      <a href="#quote" class="btn btn-navy btn-sm" data-service="training">Book a place</a>
       {% else %}
-      <p class="muted">New course dates are coming soon. <a class="link" href="#contact">Ask us</a> about the next intake or in-house training for your team.</p>
+      <div class="mono-label">In-house training</div>
+      <h3>Train your team with us</h3>
+      <p class="courses-intro">We run training for your own staff on the paperwork and rules that hold up cargo. Tell us what your team needs and we'll put a session together.</p>
+      <ul class="courses-points">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>For importers, exporters and clearing staff</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Customs compliance, documentation and EAC/COMESA rules</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Ask us about the next public course dates</li>
+      </ul>
+      <a href="#quote" class="btn btn-navy btn-sm" data-service="training">Ask about training</a>
       {% endif %}
     </div>
   </div>
@@ -160,18 +165,19 @@
 <!-- WHY -->
 <section class="section">
   <div class="container split split-why">
-    <dl class="grid grid-2 stats">
-      {% for s in stats %}
-      <div class="card stat"><dt>{{ s.label }}</dt><dd>{{ s.value }}</dd></div>
-      {% endfor %}
-    </dl>
     <div>
       <div class="eyebrow">Why KenKris</div>
       <h2>A single point of contact for cargo, clearance and compliance</h2>
-      <ul class="check-list">
-        {% for pt in why_points %}<li>{{ pt }}</li>{% endfor %}
-      </ul>
+      <p class="section-lead">One team handles the paperwork, the port, the border and the delivery, so you deal with one contact from start to finish.</p>
     </div>
+    <ul class="grid grid-2 why-grid">
+      {% for pt in why_points %}
+      <li class="card why-card">
+        <span class="why-icon" aria-hidden="true"><svg class="ico"><use href="#i-{{ pt.icon }}"/></svg></span>
+        <p>{{ pt.text }}</p>
+      </li>
+      {% endfor %}
+    </ul>
   </div>
 </section>
 
@@ -179,7 +185,6 @@
 <section id="coverage" class="section section-warm-rev bordered-top">
   <div class="container">
     <header class="section-head tight">
-      <div class="eyebrow">Regional Reach</div>
       <h2>Corridors we run every week</h2>
     </header>
     <div class="grid grid-4">
@@ -213,7 +218,7 @@
       <ul class="card req-list">
         {% for r in requirements %}
         <li>
-          <span class="req-icon" aria-hidden="true">{{ r.icon }}</span>
+          <span class="req-icon" aria-hidden="true"><svg class="ico"><use href="#i-{{ r.icon }}"/></svg></span>
           <div><b>{{ r.title }}</b><span>{{ r.desc }}</span></div>
         </li>
         {% endfor %}
@@ -222,7 +227,7 @@
     <aside class="help-card">
       <b>Not sure what applies to you?</b>
       <p>Send us your invoice and packing list — we'll tell you exactly what's needed for clearance.</p>
-      <a href="#contact" class="btn btn-navy btn-sm">Ask Us</a>
+      <a href="#quote" class="btn btn-navy btn-sm" data-service="customs">Ask Us</a>
     </aside>
   </div>
 </section>
@@ -235,7 +240,7 @@
         <h2>Ready to move your cargo?</h2>
         <p>Tell us what you're shipping and where — we'll handle clearance, transport and delivery.</p>
       </div>
-      <a href="#contact" class="btn btn-white">Get a Quote</a>
+      <a href="#quote" class="btn btn-white">Get a Quote</a>
     </div>
   </div>
 </div>
@@ -244,17 +249,22 @@
 <section id="contact" class="section">
   <div class="container split split-even">
     <div>
-      <div class="eyebrow">Get In Touch</div>
       <h2 class="mb-md">Talk to our clearance team</h2>
       <ul class="contact-list">
-        <li><span class="contact-icon" aria-hidden="true">📍</span><div><div class="mono-label muted-label">Office</div><div class="contact-value">{{ site.contact_address }}</div></div></li>
-        <li><span class="contact-icon" aria-hidden="true">📞</span><div><div class="mono-label muted-label">Phone</div><div class="contact-value">{{ site.contact_phone }}</div></div></li>
-        <li><span class="contact-icon" aria-hidden="true">✉️</span><div><div class="mono-label muted-label">Email</div><div class="contact-value"><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></div></div></li>
-        <li><span class="contact-icon" aria-hidden="true">🕒</span><div><div class="mono-label muted-label">Hours</div><div class="contact-value">{{ site.contact_hours }}</div></div></li>
+        <li><span class="contact-icon" aria-hidden="true"><svg class="ico"><use href="#i-pin"/></svg></span><div><div class="mono-label muted-label">Office</div><div class="contact-value">{{ site.contact_address }}</div></div></li>
+        <li><span class="contact-icon" aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></span><div><div class="mono-label muted-label">Phone</div><div class="contact-value phone-links">{% for p in site.contact_phone_links %}<a href="{{ p.href }}">{{ p.display }}</a>{% empty %}{{ site.contact_phone }}{% endfor %}</div></div></li>
+        <li><span class="contact-icon" aria-hidden="true"><svg class="ico"><use href="#i-mail"/></svg></span><div><div class="mono-label muted-label">Email</div><div class="contact-value"><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></div></div></li>
+        <li><span class="contact-icon" aria-hidden="true"><svg class="ico"><use href="#i-clock"/></svg></span><div><div class="mono-label muted-label">Hours</div><div class="contact-value">{{ site.contact_hours }}</div></div></li>
       </ul>
+      {% if site.whatsapp_url %}
+      <a class="whatsapp-row" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">
+        <svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+        <span><b>Prefer WhatsApp?</b> Chat with our team</span>
+      </a>
+      {% endif %}
     </div>
 
-    <div class="card form-card">
+    <div class="card form-card" id="quote">
       <h3>Request a Quote</h3>
       <p class="muted">Tell us about your shipment and we'll respond within one business day.</p>
 
@@ -285,14 +295,20 @@
             {% for e in form.email.errors %}<small class="error">{{ e }}</small>{% endfor %}
           </div>
           <div class="field{% if form.phone.errors %} has-error{% endif %}">
-            <label for="{{ form.phone.id_for_label }}">Phone</label>
+            <label for="{{ form.phone.id_for_label }}">Phone / WhatsApp</label>
             {{ form.phone }}
             {% for e in form.phone.errors %}<small class="error">{{ e }}</small>{% endfor %}
           </div>
         </div>
+        <div class="field{% if form.service.errors %} has-error{% endif %}">
+          <label for="{{ form.service.id_for_label }}">Service needed <span class="optional">(optional)</span></label>
+          {{ form.service }}
+          {% for e in form.service.errors %}<small class="error">{{ e }}</small>{% endfor %}
+        </div>
         <div class="field{% if form.message.errors %} has-error{% endif %}">
           <label for="{{ form.message.id_for_label }}">What are you shipping?</label>
           {{ form.message }}
+          <small class="hint">Cargo, origin, destination and rough dates help us quote faster.</small>
           {% for e in form.message.errors %}<small class="error">{{ e }}</small>{% endfor %}
         </div>
         <button type="submit" class="btn btn-primary btn-block">Send Request</button>
@@ -325,7 +341,8 @@
       <div>
         <h2 class="footer-head">Company</h2>
         <ul class="footer-links">
-          <li><a href="#advisory">Trade Training</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#training">Trade Training</a></li>
           <li><a href="#coverage">Coverage</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -334,15 +351,23 @@
         <h2 class="footer-head">Contact</h2>
         <ul class="footer-links">
           <li>{{ site.contact_address }}</li>
-          <li>{{ site.contact_phone }}</li>
+          {% for p in site.contact_phone_links %}<li><a href="{{ p.href }}">{{ p.display }}</a></li>{% empty %}<li>{{ site.contact_phone }}</li>{% endfor %}
           <li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>
+          {% if site.whatsapp_url %}<li><a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp us</a></li>{% endif %}
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
       <span>© {% now "Y" %} KenKris Logistics Limited. All rights reserved.</span>
-      <span>Nairobi, Kenya</span>
+      <a href="#top">Back to top ↑</a>
     </div>
   </div>
 </footer>
+
+<!-- Phones: quick actions pinned to the bottom of the screen -->
+<nav class="mobile-cta" aria-label="Quick contact">
+  <a class="mobile-cta-call" href="{{ site.header_phone_href }}"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Call</a>
+  {% if site.whatsapp_url %}<a class="mobile-cta-wa" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>{% endif %}
+  <a class="mobile-cta-quote" href="#quote"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg>Get Quote</a>
+</nav>
 {% endblock %}

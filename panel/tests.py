@@ -178,7 +178,7 @@ class ContentTests(PanelTestCase):
         self.client.post(reverse("panel:stat_create"), {"value": "500+", "label": "Happy Clients", "show_in_hero": "on", "order": "9"})
         stat = Stat.objects.get(label="Happy Clients")
         self.assertTrue(stat.show_in_hero)
-        self.assertContains(self.client.get("/"), "500+", count=2)  # banner + grid
+        self.assertContains(self.client.get("/"), "500+", count=1)  # top banner
         self.client.post(reverse("panel:stat_edit", args=[stat.pk]), {"value": "600+", "label": "Happy Clients", "order": "9"})
         stat.refresh_from_db()
         self.assertEqual((stat.value, stat.show_in_hero), ("600+", False))

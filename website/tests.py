@@ -46,6 +46,23 @@ class QuoteFormTests(TestCase):
         self.assertIn("https://wa.me/254712345678", html)
         self.assertIn(f"/admin/inquiries/{quote.pk}/", html)
 
+    def test_phone_is_required(self):
+        resp = self.client.post(reverse("website:submit_quote"), {**VALID, "phone": ""})
+        self.assertEqual(resp.status_code, 400)
+        self.assertContains(resp, "Please add a phone or WhatsApp number", status_code=400)
+        resp = self.client.post(reverse("website:submit_quote"), {**VALID, "phone": "123"})
+        self.assertContains(resp, "Please enter a valid phone number", status_code=400)
+        self.assertFalse(QuoteRequest.objects.exists())
+
+    def test_service_is_optional_and_saved(self):
+        self.client.post(reverse("website:submit_quote"), {**VALID, "service": "transit"})
+        quote = QuoteRequest.objects.get()
+        self.assertEqual(quote.get_service_display(), "Transit to a neighbouring country")
+        self.assertIn("Service: Transit to a neighbouring country", mail.outbox[0].body)
+        self.assertIn("Transit to a neighbouring country", mail.outbox[0].alternatives[0][0])
+        resp = self.client.post(reverse("website:submit_quote"), {**VALID, "service": "bogus"})
+        self.assertEqual(resp.status_code, 400)
+
     def test_customer_gets_branded_confirmation(self):
         data = {**VALID, "name": "Jane <b>Doe</b>", "message": "Visit http://spam.example now"}
         self.client.post(reverse("website:submit_quote"), data)
@@ -119,7 +136,9 @@ class PageTests(TestCase):
         resp = self.client.get(reverse("website:index"))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Cargo from anywhere")
-        self.assertContains(resp, "9,999+", count=2)  # hero + stats grid
+        self.assertContains(resp, "9,999+", count=1)  # top banner only (no repeated stats grid)
+        Stat.objects.create(value="1,234", label="Hidden Stat", show_in_hero=False)
+        self.assertNotContains(self.client.get(reverse("website:index")), "1,234")
         self.assertContains(resp, "sales@kenkrislogistics.co.ke")
         self.assertNotContains(resp, "Claude Design")
 
@@ -133,9 +152,36 @@ class PageTests(TestCase):
         self.assertNotContains(resp, "Past Course")
         self.assertNotContains(resp, "Hidden Course")
 
-    def test_empty_courses_message(self):
+    def test_no_courses_shows_training_enquiry_card(self):
         resp = self.client.get(reverse("website:index"))
-        self.assertContains(resp, "New course dates are coming soon")
+        self.assertContains(resp, "Train your team with us")
+        self.assertContains(resp, 'data-service="training"')
+        self.assertNotContains(resp, "Upcoming Courses")
+
+    def test_phone_numbers_are_tappable(self):
+        site = SiteSettings.load()
+        site.contact_phone = "+254 797 721 062, 0735 163 720"
+        site.save()
+        self.assertEqual(site.contact_phone_links, [
+            {"display": "+254 797 721 062", "href": "tel:+254797721062"},
+            {"display": "0735 163 720", "href": "tel:0735163720"},
+        ])
+        resp = self.client.get(reverse("website:index"))
+        self.assertContains(resp, 'href="tel:+254797721062"')
+        self.assertContains(resp, 'href="tel:0735163720"')
+
+    def test_mobile_quick_contact_bar(self):
+        resp = self.client.get(reverse("website:index"))
+        self.assertContains(resp, 'class="mobile-cta"')
+        self.assertContains(resp, 'class="mobile-cta-quote" href="#quote"')
+        self.assertContains(resp, 'id="quote"')
+
+    def test_no_emoji_icons_or_live_tracking_claims(self):
+        html = self.client.get(reverse("website:index")).content.decode()
+        for emoji in ["📋", "🚢", "📦", "🎓", "📑", "🌍", "🧾", "📄", "🪪", "📍", "📞", "✉️", "🕒"]:
+            self.assertNotIn(emoji, html)
+        self.assertNotIn("pulse-dot", html)
+        self.assertNotIn("Real-time shipment tracking", html)
 
     def test_site_settings_is_singleton(self):
         SiteSettings(header_phone="1").save()

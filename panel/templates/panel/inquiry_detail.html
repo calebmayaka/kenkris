@@ -12,6 +12,7 @@
       <div><dt>Received</dt><dd>{{ inquiry.created_at|date:"l, d F Y \a\t H:i" }}</dd></div>
       <div><dt>Email</dt><dd><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a></dd></div>
       <div><dt>Phone</dt><dd>{{ inquiry.phone|default:"—" }}</dd></div>
+      <div><dt>Service</dt><dd>{{ inquiry.get_service_display|default:"Not specified" }}</dd></div>
     </dl>
     <h3>What are they shipping?</h3>
     <div class="message">{{ inquiry.message|linebreaksbr }}</div>

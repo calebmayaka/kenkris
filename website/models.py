@@ -1,3 +1,4 @@
+import re
 from urllib.parse import quote
 
 from django.db import models
@@ -44,6 +45,17 @@ class SiteSettings(models.Model):
         return obj
 
     @property
+    def contact_phone_links(self):
+        """Each number in the contact phone field as {"display", "href"} for tap-to-call links."""
+        links = []
+        for part in re.split(r"[,;/]", self.contact_phone or ""):
+            display = part.strip()
+            dialable = re.sub(r"[^\d+]", "", display)
+            if len(re.sub(r"\D", "", dialable)) >= 7:
+                links.append({"display": display, "href": "tel:" + dialable})
+        return links
+
+    @property
     def header_phone_href(self):
         first = self.header_phone.split(",")[0]
         return "tel:" + "".join(first.split())
@@ -64,7 +76,7 @@ class SiteSettings(models.Model):
 class Stat(models.Model):
     value = models.CharField(max_length=20, help_text='e.g. "2,000+" or "98%"')
     label = models.CharField(max_length=60)
-    show_in_hero = models.BooleanField(default=False, help_text="Also show this figure in the top banner.")
+    show_in_hero = models.BooleanField(default=False, help_text="Show this figure in the top banner under the headline.")
     order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -94,6 +106,14 @@ class Course(models.Model):
 
 
 class QuoteRequest(models.Model):
+    class Service(models.TextChoices):
+        CUSTOMS = "customs", "Customs clearance"
+        FREIGHT = "freight", "Freight forwarding (sea, air, road)"
+        HANDLING = "handling", "Cargo handling & warehousing"
+        TRANSIT = "transit", "Transit to a neighbouring country"
+        TRAINING = "training", "Trade & customs training"
+        OTHER = "other", "Something else / not sure"
+
     class Status(models.TextChoices):
         NEW = "new", "New"
         CONTACTED = "contacted", "Contacted"
@@ -103,6 +123,7 @@ class QuoteRequest(models.Model):
     name = models.CharField(max_length=120)
     email = models.EmailField()
     phone = models.CharField(max_length=40, blank=True)
+    service = models.CharField("Service needed", max_length=20, choices=Service.choices, blank=True)
     message = models.TextField("What are you shipping?", max_length=5000)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
     notes = models.TextField(blank=True, help_text="Internal notes (not visible to the customer).")

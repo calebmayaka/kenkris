@@ -49,14 +49,11 @@ def rate_limited(ip):
 
 
 def page_context(form=None):
-    stats = list(Stat.objects.all())
     return {
         "form": form or QuoteRequestForm(),
-        "stats": stats,
-        "hero_stats": [s for s in stats if s.show_in_hero],
+        "hero_stats": Stat.objects.filter(show_in_hero=True),
         "courses": Course.objects.upcoming()[:4],
         "tracker_steps": content.TRACKER_STEPS,
-        "strip_chips": content.STRIP_CHIPS,
         "services": content.SERVICES,
         "journey_steps": content.JOURNEY_STEPS,
         "features": content.FEATURES,

@@ -1,7 +1,9 @@
 """Fixed page content that changes rarely; edit here and redeploy.
 
 Content that staff update often (contact details, stats, courses) lives in
-the database and is edited in the Django admin instead.
+the database and is edited in the admin panel instead.
+
+`icon` values name SVG symbols in templates/website/_icons.html (e.g. "ship" -> #i-ship).
 """
 
 TRACKER_STEPS = [
@@ -11,16 +13,14 @@ TRACKER_STEPS = [
     {"label": "Out for Delivery", "sub": "Nairobi warehouse", "time": "Day 23 (est.)", "state": "pending"},
 ]
 
-STRIP_CHIPS = ["Customs Brokerage", "Freight Forwarding", "Cargo Handling", "Goods in Transit", "Trade Training"]
-
 SERVICES = [
-    {"icon": "📋", "title": "Customs Brokerage",
+    {"icon": "customs", "title": "Customs Brokerage", "service": "customs",
      "desc": "Full declaration, duty assessment and clearance with KRA and border agencies.",
      "tag": "IDF / EAC-CD1 / VERIFICATION"},
-    {"icon": "🚢", "title": "Freight Forwarding",
+    {"icon": "ship", "title": "Freight Forwarding", "service": "freight",
      "desc": "Sea, air and road freight booked and tracked from origin to final delivery.",
      "tag": "FCL / LCL / AIR"},
-    {"icon": "📦", "title": "Cargo Handling",
+    {"icon": "package", "title": "Cargo Handling", "service": "handling",
      "desc": "Port handling, warehousing and last-mile transport across the region.",
      "tag": "PORT / WAREHOUSE / TRANSPORT"},
 ]
@@ -34,16 +34,16 @@ JOURNEY_STEPS = [
 ]
 
 FEATURES = [
-    {"icon": "🎓", "title": "Customs Compliance", "desc": "Understand HS codes, valuation and duty exposure."},
-    {"icon": "📑", "title": "Documentation", "desc": "Get shipping paperwork right the first time."},
-    {"icon": "🌍", "title": "Regional Trade", "desc": "Navigate EAC and COMESA trade rules."},
+    {"icon": "cap", "title": "Customs Compliance", "desc": "Understand HS codes, valuation and duty exposure."},
+    {"icon": "file", "title": "Documentation", "desc": "Get shipping paperwork right the first time."},
+    {"icon": "globe", "title": "Regional Trade", "desc": "Navigate EAC and COMESA trade rules."},
 ]
 
 WHY_POINTS = [
-    "Licensed customs agents with direct KRA iCMS access",
-    "Real-time shipment tracking from booking to delivery",
-    "Bonded transit for landlocked destination markets",
-    "In-house trade training for your own staff",
+    {"icon": "shield", "text": "Licensed customs agents with direct KRA iCMS access"},
+    {"icon": "chat", "text": "Status updates at every stage, from booking to delivery"},
+    {"icon": "truck", "text": "Bonded transit for landlocked destination markets"},
+    {"icon": "cap", "text": "In-house trade training for your own staff"},
 ]
 
 CORRIDORS = [
@@ -56,9 +56,9 @@ CORRIDORS = [
 DESTINATIONS = ["Uganda", "Rwanda", "Burundi", "DR Congo", "South Sudan", "Tanzania"]
 
 REQUIREMENTS = [
-    {"icon": "🧾", "title": "Commercial Invoice", "desc": "Signed, itemised invoice from the supplier."},
-    {"icon": "📦", "title": "Packing List", "desc": "Weights, dimensions and package count."},
-    {"icon": "🚢", "title": "Bill of Lading / Airway Bill", "desc": "Original or telex-released transport document."},
-    {"icon": "📄", "title": "Certificate of Origin", "desc": "Required for preferential duty rates."},
-    {"icon": "🪪", "title": "PIN & IDF Number", "desc": "Importer PIN certificate and import declaration form."},
+    {"icon": "receipt", "title": "Commercial Invoice", "desc": "Signed, itemised invoice from the supplier."},
+    {"icon": "list", "title": "Packing List", "desc": "Weights, dimensions and package count."},
+    {"icon": "ship", "title": "Bill of Lading / Airway Bill", "desc": "Original or telex-released transport document."},
+    {"icon": "award", "title": "Certificate of Origin", "desc": "Required for preferential duty rates."},
+    {"icon": "id", "title": "PIN & IDF Number", "desc": "Importer PIN certificate and import declaration form."},
 ]

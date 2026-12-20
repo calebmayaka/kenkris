@@ -17,9 +17,13 @@
           <td style="padding:13px 16px;border-bottom:1px solid #E2E7EF;font-size:15px;"><a href="mailto:{{ quote.email }}" style="color:#227EB4;text-decoration:none;font-weight:600;">{{ quote.email }}</a></td>
         </tr>
         <tr>
-          <td class="detail-label" style="width:96px;padding:13px 16px;font-family:'IBM Plex Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#586882;">Phone</td>
-          <td style="padding:13px 16px;font-size:15px;">{% if quote.phone %}<a href="tel:{{ phone_href }}" style="white-space:nowrap;color:#227EB4;text-decoration:none;font-weight:600;">{{ quote.phone }}</a>{% if whatsapp_url %}&nbsp;&nbsp;<a href="{{ whatsapp_url }}" style="white-space:nowrap;font-size:13px;color:#1A9E4B;text-decoration:none;font-weight:600;">WhatsApp&nbsp;→</a>{% endif %}{% else %}<span style="color:#8A97AB;">Not given</span>{% endif %}</td>
+          <td class="detail-label" style="width:96px;padding:13px 16px;{% if quote.service %}border-bottom:1px solid #E2E7EF;{% endif %}font-family:'IBM Plex Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#586882;">Phone</td>
+          <td style="padding:13px 16px;{% if quote.service %}border-bottom:1px solid #E2E7EF;{% endif %}font-size:15px;">{% if quote.phone %}<a href="tel:{{ phone_href }}" style="white-space:nowrap;color:#227EB4;text-decoration:none;font-weight:600;">{{ quote.phone }}</a>{% if whatsapp_url %}&nbsp;&nbsp;<a href="{{ whatsapp_url }}" style="white-space:nowrap;font-size:13px;color:#1A9E4B;text-decoration:none;font-weight:600;">WhatsApp&nbsp;→</a>{% endif %}{% else %}<span style="color:#8A97AB;">Not given</span>{% endif %}</td>
         </tr>
+        {% if quote.service %}<tr>
+          <td class="detail-label" style="width:96px;padding:13px 16px;font-family:'IBM Plex Mono',Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#586882;">Service</td>
+          <td style="padding:13px 16px;font-size:15px;font-weight:600;color:#0B2452;">{{ quote.get_service_display }}</td>
+        </tr>{% endif %}
       </table>
     </td></tr>
 
